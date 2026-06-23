@@ -1,0 +1,38 @@
+/* ====================================================================
+   THE ARRAY SCANNER (Target = 42H)
+   ==================================================================== */
+
+// --- SETUP ---
+01      // 0000H: LXI B     (Initialize Left Pointer to address 0020H)
+20      // 0001H: Low Byte  (20H)
+00      // 0002H: High Byte (00H)
+
+// --- LOOP START ---
+0A      // 0003H: LDAX B    (Read RAM at [BC] into the Accumulator)
+FE      // 0004H: CPI       (Compare Accumulator to our Target)
+42      // 0005H: Target  = 42H
+C2      // 0006H: JNZ       (If NOT equal, jump to CONTINUE)
+0D      // 0007H: Jump Address Low  = 0DH
+00      // 0008H: Jump Address High = 00H
+
+// --- TARGET FOUND! ---
+3E      // 0009H: MVI A     (Target hit! Load Success Code into Acc)
+FF      // 000AH: Success Code = FFH
+D3      // 000BH: OUT       (Blast it to the output port!)
+76      // 000CH: HLT       (Shut down CPU)
+
+// --- CONTINUE (Pointer Sweep) ---
+79      // 000DH: MOV A, C  (Bring pointer low byte into Acc)
+3C      // 000EH: INR A     (Increment Acc / Sweep pointer forward)
+4F      // 000FH: MOV C, A  (Put new pointer low byte back into C)
+C3      // 0010H: JMP       (Unconditional jump back to LOOP START)
+03      // 0011H: Jump Address Low  = 03H
+00      // 0012H: Jump Address High = 00H
+
+// --- PADDING --- (Addresses 0013H through 001FH)
+00 00 00 00 00 00 00 00 00 00 00 00 00
+
+// --- THE DUMMY ARRAY --- (Starts exactly at 0020H)
+15      // 0020H: Array Element 0
+99      // 0021H: Array Element 1
+42      // 0022H: Array Element 2 (The Target!)
